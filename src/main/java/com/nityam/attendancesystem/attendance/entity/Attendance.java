@@ -12,6 +12,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -22,22 +24,25 @@ import java.time.LocalDateTime;
 public class Attendance {
 
     @Id
-    @GeneratedValue(strategy =  GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
     private LocalDate attendanceDate;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDateTime clockIn;
 
     @Column(nullable = true)
     private LocalDateTime clockOut;
 
-    private Integer workingMinutes;
+    private Integer workingMinutes = 0;
 
     @Enumerated(EnumType.STRING)
     private AttendanceStatus status;
+
+    @OneToMany(mappedBy = "attendance", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AttendanceSession> sessions = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "employee_id")
@@ -49,7 +54,4 @@ public class Attendance {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
-
-
-
 }

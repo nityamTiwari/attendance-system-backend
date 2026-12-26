@@ -8,6 +8,8 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -20,5 +22,5 @@ public class AttendanceResponse {
     private Integer workingMinutes;
     private LocalDate attendanceDate;
     private AttendanceStatus status;
-
+    private List<AttendanceSessionDto> sessions = new ArrayList<>();
 }
