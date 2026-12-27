@@ -7,17 +7,16 @@ import com.nityam.attendancesystem.auth.dto.RegisterResponse;
 import com.nityam.attendancesystem.auth.jwt.JwtService;
 import com.nityam.attendancesystem.auth.security.EmployeeUserDetails;
 import com.nityam.attendancesystem.common.Role;
+import com.nityam.attendancesystem.common.service.CurrentUserService;
+import com.nityam.attendancesystem.employee.dto.EmployeeResponse;
 import com.nityam.attendancesystem.employee.entity.Employee;
 import com.nityam.attendancesystem.employee.repository.EmployeeRepository;
 import com.nityam.attendancesystem.employee.service.EmployeeService;
 import com.nityam.attendancesystem.exception.EmailAlreadyExistsException;
-import com.nityam.attendancesystem.exception.InvalidCredentialsException;
 import com.nityam.attendancesystem.exception.PhoneAlreadyExistsException;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,12 +28,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final CurrentUserService currentUserService;
 
-    public EmployeeServiceImpl(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService){
+    public EmployeeServiceImpl(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, CurrentUserService currentUserService){
         this.employeeRepository = employeeRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional
@@ -90,21 +91,21 @@ public class EmployeeServiceImpl implements EmployeeService {
         response.setToken(jwtToken);
         response.setMessage("Login Successfully");
         return response;
-//       authenticationManager.authenticate(new
-//               UsernamePasswordAuthenticationToken(
-//                       login.getEmail(),
-//                      login.getPassword() ));
-//
-//       Employee employee = employeeRepository
-//               .findByEmail(login.getEmail()).orElseThrow(()->
-//                       new EmailAlreadyExistsException("Invalid Credintials"));
-//
-//       String jwtToken = jwtService.generateToken((UserDetails) employee);
-//
-//
-//        LoginResponse response = new LoginResponse();
-//        response.setMessage("Login successful");
-//        response.setToken(jwtToken);
-//        return response;
+    }
+
+    @Override
+    public EmployeeResponse getMyProfile() {
+        Employee emp = currentUserService.getCurrentEmployee();
+        EmployeeResponse resp = new EmployeeResponse();
+        resp.setId(emp.getId());
+        resp.setEmployeeId(emp.getEmployeeId());
+        resp.setFirstName(emp.getFirstName());
+        resp.setLastName(emp.getLastName());
+        resp.setEmail(emp.getEmail());
+        resp.setPhone(emp.getPhone());
+        resp.setDob(emp.getDob() != null ? emp.getDob().toString() : null);
+        resp.setGender(emp.getGender());
+        resp.setRole(emp.getRole());
+        return resp;
     }
 }
